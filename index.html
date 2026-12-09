@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RARA Website Editor</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; font-size: 15px; color: #1a1a1a; background: #f4f4f4; }
+  /* ---------- Header ---------- */
+  header { background: #111; color: #fff; display: flex; align-items: center; gap: 16px; padding: 10px 18px; }
+  header img.logo { height: 40px; width: auto; }
+  header .title { font-size: 20px; font-weight: 700; letter-spacing: .3px; }
+  header .version { font-size: 12px; color: #bbb; }
+  header .spacer { flex: 1; }
+  header button { border: 0; cursor: pointer; border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: 600; font-family: inherit; }
+  .btn-preview { background: #fff; color: #111; }
+  .btn-export { background: #333; color: #fff; border: 1px solid #555 !important; }
+  .btn-publish { background: #1faa55; color: #fff; }
+  header button:hover { opacity: .88; }
+  /* ---------- Layout ---------- */
+  .layout { display: flex; height: calc(100vh - 60px); }
+  nav.sidebar { width: 230px; flex: none; background: #fff; border-right: 1px solid #e0e0e0; padding: 14px 10px; overflow-y: auto; }
+  nav.sidebar button { display: block; width: 100%; text-align: left; background: none; border: 0; cursor: pointer; padding: 11px 12px; font-size: 15px; font-family: inherit; border-radius: 8px; color: #222; }
+  nav.sidebar button:hover { background: #f0f0f0; }
+  nav.sidebar button.active { background: #111; color: #fff; font-weight: 600; }
+  main { flex: 1; overflow-y: auto; padding: 22px 26px 60px; }
+  section.view { display: none; max-width: 960px; }
+  section.view.active { display: block; }
+  h2 { margin: 0 0 4px; font-size: 22px; }
+  .sub { color: #666; margin: 0 0 18px; }
+  .card { background: #fff; border: 1px solid #e0e0e0; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .card h3 { margin: 0 0 12px; font-size: 16px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: #444; margin: 12px 0 4px; }
+  label:first-child { margin-top: 0; }
+  input[type=text], input[type=number], input[type=password], input[type=url], textarea, select {
+    width: 100%; padding: 9px 11px; font-size: 15px; font-family: inherit;
+    border: 1px solid #ccc; border-radius: 8px; background: #fff; color: #111;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  input[type=color] { width: 60px; height: 38px; padding: 2px; border: 1px solid #ccc; border-radius: 8px; background: #fff; cursor: pointer; }
+  .row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 140px; }
+  .btn { border: 0; cursor: pointer; border-radius: 999px; padding: 10px 20px; font-size: 14px; font-weight: 600; font-family: inherit; background: #111; color: #fff; }
+  .btn:hover { opacity: .88; }
+  .btn.green { background: #1faa55; }
+  .btn.grey { background: #e8e8e8; color: #111; }
+  .btn.danger { background: #c62f24; }
+  .btn.small { padding: 6px 14px; font-size: 13px; }
+  .hint { font-size: 13px; color: #666; margin-top: 6px; }
+  .saved { font-size: 13px; color: #1faa55; font-weight: 600; }
+  /* ---------- Products ---------- */
+  .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .product-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 12px; padding: 12px; cursor: pointer; text-align: left; font-family: inherit; }
+  .product-card:hover { border-color: #111; }
+  .product-card img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; background: #eee; }
+  .product-card .pc-name { font-weight: 700; margin-top: 8px; font-size: 15px; color: #111; }
+  .product-card .pc-price { font-weight: 700; color: #111; }
+  .product-card .pc-meta { font-size: 13px; color: #666; }
+  .product-card .pc-badge { display: inline-block; background: #111; color: #fff; font-size: 12px; padding: 2px 9px; border-radius: 999px; margin-top: 6px; }
+  #editPanel img.photo-preview { max-width: 260px; max-height: 200px; border-radius: 8px; border: 1px solid #ddd; display: block; margin-top: 8px; }
+  .note-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+  .note-row input:first-child { flex: 0 0 160px; }
+  .note-row input:nth-child(2) { flex: 1; }
+  /* ---------- Misc ---------- */
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #111; color: #fff; padding: 11px 22px; border-radius: 999px; font-size: 14px; display: none; z-index: 50; max-width: 90vw; }
+  #publishStatus { margin-top: 12px; font-size: 14px; white-space: pre-wrap; }
+  .steps { background: #fff; border: 1px solid #e0e0e0; border-radius: 12px; padding: 16px 20px; font-size: 14px; line-height: 1.7; }
+  .steps ol { margin: 6px 0; padding-left: 22px; }
+  .toggle-row { display: flex; align-items: center; gap: 10px; }
+  .toggle-row input { width: 20px; height: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="assets/rara-logo-white.png" alt="RARA logo" />
+  <div>
+    <div class="title">RARA Website Editor</div>
+    <div class="version">Version <span id="appVersion">1.0.0</span> &middot; edits rara.pk</div>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn-preview" id="previewBtn" type="button">Preview</button>
+  <button class="btn-export" id="exportBtn" type="button">Export index.html</button>
+  <button class="btn-publish" id="publishBtn" type="button">Publish — Website Live Karo</button>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <button type="button" data-view="products" class="active">Products</button>
+    <button type="button" data-view="banner">Banner &amp; Announcement</button>
+    <button type="button" data-view="theme">Theme</button>
+    <button type="button" data-view="texts">Texts</button>
+    <button type="button" data-view="outlets">Outlets &amp; Contact</button>
+    <button type="button" data-view="social">Social</button>
+    <button type="button" data-view="settings">Settings</button>
+  </nav>
+
+  <main>
+    <!-- ================= Products ================= -->
+    <section class="view active" id="view-products">
+      <h2>Products</h2>
+      <p class="sub"><span id="productCount">12</span> products on the website. Click a product to edit it. <span class="saved" id="saveState"></span></p>
+      <div style="margin-bottom:14px"><button class="btn" id="addProductBtn" type="button">+ Add Product</button></div>
+      <div class="prod-grid" id="productGrid"></div>
+
+      <div class="card" id="editPanel" hidden>
+        <h3 id="editTitle">Edit Product</h3>
+        <input type="hidden" id="f-id" />
+        <div class="row">
+          <div style="flex:2"><label for="f-name">Name</label><input type="text" id="f-name" /></div>
+          <div><label for="f-price">Price (Rs)</label><input type="number" id="f-price" min="0" step="1" /></div>
+          <div><label for="f-stock">Stock (blank = no stock shown)</label><input type="number" id="f-stock" min="0" step="1" /></div>
+        </div>
+        <div class="row">
+          <div><label for="f-badge">Badge (e.g. New, Bestseller, Ending Stock — blank = none)</label><input type="text" id="f-badge" /></div>
+          <div><label for="f-category">Collection</label>
+            <select id="f-category"><option value="perfume">Perfumes (50 ml)</option><option value="attar">Attars (6 ml)</option><option value="fashion">Fashion</option><option value="shoes">Shoes</option></select>
+          </div>
+        </div>
+        <label for="f-short">Short description (one line)</label>
+        <input type="text" id="f-short" />
+        <label for="f-alt">Photo alt text</label>
+        <input type="text" id="f-alt" />
+        <label>Photo</label>
+        <input type="file" id="f-photo" accept="image/*" />
+        <img class="photo-preview" id="f-photoPreview" alt="" hidden />
+        <p class="hint">Photo is resized to max 1200px and saved as JPEG quality 85, same as the live site.</p>
+        <h3 style="margin-top:18px">Fragrance notes</h3>
+        <div id="notesEditor"></div>
+        <button class="btn grey small" id="addNoteBtn" type="button">+ Add note row</button>
+        <div style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap">
+          <button class="btn green" id="saveProductBtn" type="button">Save Product</button>
+          <button class="btn grey" id="cancelEditBtn" type="button">Cancel</button>
+          <button class="btn danger" id="deleteProductBtn" type="button">Delete Product</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Banner ================= -->
+    <section class="view" id="view-banner">
+      <h2>Banner &amp; Announcement</h2>
+      <p class="sub">Top bar, welcome banner and the main headings. <span class="saved" data-saved></span></p>
+      <div class="card">
+        <label for="s-announcementText">Announcement bar (top of the website)</label>
+        <input type="text" id="s-announcementText" data-setting="announcementText" />
+        <label>Welcome banner — 3 Pashto words</label>
+        <div class="row">
+          <div><input type="text" id="s-welcome0" data-welcome="0" /></div>
+          <div><input type="text" id="s-welcome1" data-welcome="1" /></div>
+          <div><input type="text" id="s-welcome2" data-welcome="2" /></div>
+        </div>
+        <label for="s-heroHeading">Main heading (big word on the black banner)</label>
+        <input type="text" id="s-heroHeading" data-setting="heroHeading" />
+        <label for="s-heroSub">Main heading — text under it</label>
+        <textarea id="s-heroSub" data-setting="heroSub"></textarea>
+        <label for="s-heroMeta">Main heading — small line (e.g. 6 Perfumes · 6 Attars · 30% OFF · 100% Original)</label>
+        <input type="text" id="s-heroMeta" data-setting="heroMeta" />
+        <label for="s-featureHeading">Featured product heading</label>
+        <input type="text" id="s-featureHeading" data-setting="featureHeading" />
+        <label for="s-featureText">Featured product text</label>
+        <textarea id="s-featureText" data-setting="featureText"></textarea>
+      </div>
+    </section>
+
+    <!-- ================= Theme ================= -->
+    <section class="view" id="view-theme">
+      <h2>Theme</h2>
+      <p class="sub">Colours and the discount offer. The website is black and white by default. <span class="saved" data-saved></span></p>
+      <div class="card">
+        <div class="row">
+          <div><label for="t-bg">Page background</label><input type="color" id="t-bg" data-theme="bg" /></div>
+          <div><label for="t-headerBg">Header background</label><input type="color" id="t-headerBg" data-theme="headerBg" /></div>
+          <div><label for="t-btnBg">Button background</label><input type="color" id="t-btnBg" data-theme="btnBg" /></div>
+          <div><label for="t-btnInk">Button text</label><input type="color" id="t-btnInk" data-theme="btnInk" /></div>
+        </div>
+        <div class="row">
+          <div><label for="t-accent">Accent (WhatsApp green)</label><input type="color" id="t-accent" data-theme="accent" /></div>
+          <div><label for="t-bannerBg">Banner background</label><input type="color" id="t-bannerBg" data-theme="bannerBg" /></div>
+          <div><label for="t-bannerText">Banner text</label><input type="color" id="t-bannerText" data-theme="bannerText" /></div>
+        </div>
+        <label for="s-discountPct">Discount % (crossed-out price = price / (1 − discount%))</label>
+        <input type="number" id="s-discountPct" data-setting-number="discountPct" min="0" max="90" step="1" style="max-width:160px" />
+        <div class="toggle-row" style="margin-top:14px">
+          <input type="checkbox" id="s-discountEnabled" data-setting-check="discountEnabled" />
+          <label for="s-discountEnabled" style="margin:0">Show discount (OFF badge + crossed-out price)</label>
+        </div>
+        <p class="hint">At 30% OFF a Rs 3,199 product shows a crossed-out price of Rs 4,570 — exactly like the live site.</p>
+      </div>
+    </section>
+
+    <!-- ================= Texts ================= -->
+    <section class="view" id="view-texts">
+      <h2>Texts</h2>
+      <p class="sub">About section, why-choose-us list and footer note. <span class="saved" data-saved></span></p>
+      <div class="card">
+        <label for="s-aboutText">About RARA text</label>
+        <textarea id="s-aboutText" data-setting="aboutText"></textarea>
+        <label>Why Choose Us? — 7 points</label>
+        <div id="whyEditor"></div>
+        <label for="s-footerNote">Footer note</label>
+        <textarea id="s-footerNote" data-setting="footerNote"></textarea>
+      </div>
+    </section>
+
+    <!-- ================= Outlets ================= -->
+    <section class="view" id="view-outlets">
+      <h2>Outlets &amp; Contact</h2>
+      <p class="sub">Shop addresses, WhatsApp number and opening days. <span class="saved" data-saved></span></p>
+      <div class="card">
+        <label for="s-outlet1Name">Outlet 1 — name</label>
+        <input type="text" id="s-outlet1Name" data-setting="outlet1Name" />
+        <label for="s-outlet1Address">Outlet 1 — address</label>
+        <input type="text" id="s-outlet1Address" data-setting="outlet1Address" />
+        <label for="s-outlet2Name">Outlet 2 — name</label>
+        <input type="text" id="s-outlet2Name" data-setting="outlet2Name" />
+        <label for="s-outlet2Address">Outlet 2 — address</label>
+        <input type="text" id="s-outlet2Address" data-setting="outlet2Address" />
+        <label for="s-sundayNote">Sunday note (Visit section)</label>
+        <input type="text" id="s-sundayNote" data-setting="sundayNote" />
+        <label for="s-sundayNoteFooter">Opening hours line (footer)</label>
+        <input type="text" id="s-sundayNoteFooter" data-setting="sundayNoteFooter" />
+        <label for="s-whatsappNumber">WhatsApp number (country code, no + — e.g. 923368347648)</label>
+        <input type="text" id="s-whatsappNumber" data-setting="whatsappNumber" />
+        <label for="s-whatsappDisplay">WhatsApp number as shown on the site (e.g. 0336 8347648)</label>
+        <input type="text" id="s-whatsappDisplay" data-setting="whatsappDisplay" />
+      </div>
+    </section>
+
+    <!-- ================= Social ================= -->
+    <section class="view" id="view-social">
+      <h2>Social</h2>
+      <p class="sub">Instagram, TikTok and Facebook links. <span class="saved" data-saved></span></p>
+      <div class="card">
+        <label for="s-instagramUrl">Instagram URL</label>
+        <input type="url" id="s-instagramUrl" data-setting="instagramUrl" />
+        <label for="s-tiktokUrl">TikTok URL</label>
+        <input type="url" id="s-tiktokUrl" data-setting="tiktokUrl" />
+        <label for="s-facebookUrl">Facebook URL</label>
+        <input type="url" id="s-facebookUrl" data-setting="facebookUrl" />
+        <label for="s-socialHandle">Handle shown on the site (e.g. @rarapkofficial)</label>
+        <input type="text" id="s-socialHandle" data-setting="socialHandle" />
+      </div>
+    </section>
+
+    <!-- ================= Settings ================= -->
+    <section class="view" id="view-settings">
+      <h2>Settings</h2>
+      <p class="sub">Publishing, updates and your data.</p>
+      <div class="card">
+        <h3>GitHub token (for Publish)</h3>
+        <p class="hint">Publish uploads the new website straight to GitHub. The token is saved only on this laptop, never in the website or in code.</p>
+        <label for="githubToken">Fine-grained personal access token</label>
+        <input type="password" id="githubToken" placeholder="Paste token here (starts with github_pat_…)" autocomplete="off" />
+        <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap">
+          <button class="btn" id="saveTokenBtn" type="button">Save Token</button>
+          <button class="btn grey" id="clearTokenBtn" type="button">Remove Token</button>
+          <span class="hint" id="tokenState" style="align-self:center"></span>
+        </div>
+        <div class="steps" style="margin-top:14px">
+          <strong>How to make a token:</strong>
+          <ol>
+            <li>Open GitHub in your browser and go to Settings → Developer settings → Personal access tokens → Fine-grained tokens.</li>
+            <li>Click “Generate new token”, give it a name like “RARA Website Editor”.</li>
+            <li>Repository access: choose “Only select repositories” and pick <strong>zikranqureshi22/rara-website</strong>.</li>
+            <li>Under Repository permissions, set <strong>Contents</strong> to <strong>Read and write</strong>.</li>
+            <li>Click “Generate token”, copy it, and paste it above. Keep it private — it can change your website.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="card">
+        <h3>App updates</h3>
+        <p class="hint">Version <span id="settingsVersion">1.0.0</span>. The app checks for updates when it starts.</p>
+        <button class="btn" id="checkUpdatesBtn" type="button">Check for Updates</button>
+        <span class="hint" id="updateState" style="margin-left:10px"></span>
+      </div>
+      <div class="card">
+        <h3>Backup &amp; Restore</h3>
+        <p class="hint">Backup saves all products and texts to one file. Keep it safe — it does NOT include your GitHub token.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap">
+          <button class="btn" id="backupBtn" type="button">Backup Data</button>
+          <button class="btn grey" id="restoreBtn" type="button">Restore from Backup</button>
+          <button class="btn danger" id="resetBtn" type="button">Reset to Original Website</button>
+        </div>
+        <p class="hint" id="backupState"></p>
+      </div>
+      <div class="card">
+        <h3>Publish without a token (Export)</h3>
+        <div class="steps">
+          <ol>
+            <li>Click <strong>Export index.html</strong> at the top and save the file.</li>
+            <li>Open <strong>github.com/zikranqureshi22/rara-website</strong> in your browser.</li>
+            <li>Click <strong>index.html</strong>, then the <strong>upload / edit</strong> button (pencil or “Add file → Upload files”).</li>
+            <li>Upload the exported index.html (replace the old one) and click <strong>Commit changes</strong>.</li>
+            <li>Wait a minute, then open <strong>rara.pk</strong> — the new website is live.</li>
+          </ol>
+        </div>
+      </div>
+      <div id="publishStatus"></div>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+<script src="src/renderer.js"></script>
+</body>
+</html>
